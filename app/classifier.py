@@ -13,7 +13,8 @@ MODEL_PATH = os.path.join(os.path.dirname(__file__), "model.joblib")
 def features(path, text):
     lines = text.splitlines() or [""]
     n = len(lines); lens = np.array([len(l) for l in lines])
-    head = "\n".join(lines[:15])
+    # Chỉ xét các dòng chú thích ở đầu tệp (tránh khớp nhầm chuỗi nằm trong code)
+    head = "\n".join(l for l in lines[:15] if l.lstrip().startswith(("#", "//", "/*", "*", "<!--")))
     nonalnum = sum(1 for ch in text[:20000] if not ch.isalnum() and not ch.isspace()) / max(1, len(text[:20000]))
     comment = sum(1 for l in lines if l.lstrip().startswith(("#", "//", "/*", "*"))) / n
     return [n, float(lens.mean()), float(lens.max()), nonalnum, comment,
@@ -23,11 +24,11 @@ def features(path, text):
 def train(seed=7, per_class=600):
     rng = np.random.default_rng(seed); X, y = [], []
     for _ in range(per_class):  # PROJECT: ngắn gọn, dòng vừa phải, ít ký tự đặc biệt
-        X.append([rng.integers(10, 400), rng.normal(32, 8), rng.integers(70, 140), rng.normal(.22, .04), rng.uniform(0, .3), 0, rng.random() < .05, 0, 0]); y.append(0)
+        X.append([int(np.exp(rng.uniform(np.log(10), np.log(4000)))), rng.uniform(18, 75), rng.integers(60, 260), rng.uniform(.14, .30), rng.uniform(0, .3), 0, rng.random() < .05, 0, 0]); y.append(0)
         # VENDORED: mã thư viện, nhiều dòng, có giấy phép / dòng rất dài (đã nén)
-        X.append([rng.integers(300, 6000), rng.normal(45, 25), rng.integers(100, 9000), rng.normal(.30, .08), rng.uniform(.1, .5), 0, rng.random() < .7, rng.random() < .5, 0]); y.append(1)
+        X.append([rng.integers(300, 6000), rng.uniform(25, 90), rng.integers(100, 9000), rng.uniform(.20, .45), rng.uniform(.1, .5), 0, rng.random() < .7, rng.random() < .5, 0]); y.append(1)
         # GENERATED: đầu tệp có cờ sinh tự động, dòng đều, ký tự đặc biệt cao
-        X.append([rng.integers(50, 5000), rng.normal(60, 30), rng.integers(80, 400), rng.normal(.35, .08), rng.uniform(0, .1), rng.random() < .8, 0, 0, rng.random() < .5]); y.append(2)
+        X.append([rng.integers(50, 5000), rng.uniform(40, 140), rng.integers(100, 600), rng.uniform(.25, .45), rng.uniform(0, .1), rng.random() < .9, 0, 0, rng.random() < .5]); y.append(2)
     clf = RandomForestClassifier(n_estimators=120, random_state=seed).fit(np.array(X, float), y)
     joblib.dump(clf, MODEL_PATH); return clf
 
@@ -43,6 +44,7 @@ def classify(path, text):
     rule = "VENDORED" if f[7] else "GENERATED" if (f[5] or f[8]) else None
     proba = model().predict_proba([f])[0]; ml = LABELS[int(proba.argmax())]; conf = float(proba.max())
     if rule and rule == ml: label, why = rule, "luật và mô hình trùng nhau"
+    elif rule == "VENDORED": label, why = rule, f"luật đường dẫn thư viện ngoài (mô hình nói {ml})"
     elif rule and conf < .6: label, why = rule, "luật quyết định (mô hình chưa chắc)"
     elif rule: label, why = "REVIEW", f"luật nói {rule} nhưng mô hình nói {ml}"
     elif conf >= .6: label, why = ml, "mô hình học máy"
