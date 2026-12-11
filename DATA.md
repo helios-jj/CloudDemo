@@ -2,38 +2,24 @@
 
 ## Nguồn dữ liệu
 
-Bộ dữ liệu trong bản demo là **dữ liệu mô phỏng**, do hàm `train()` trong `app/classifier.py` sinh ra
-bằng bộ sinh số ngẫu nhiên có hạt giống cố định (`seed=7`), nên chạy lại cho kết quả giống nhau.
-Nhóm chưa dùng kho mã thật có gán nhãn tay. Lý do: bản demo cần chạy được ngay trên môi trường đám mây
-mà không phụ thuộc tệp dữ liệu bên ngoài.
-
-## Nhãn
-
-| Nhãn | Ý nghĩa | Số mẫu |
-|---|---|---|
-| PROJECT | Mã do sinh viên tự viết | 600 |
-| VENDORED | Thư viện bên thứ ba chép vào kho | 600 |
-| GENERATED | Tệp sinh tự động (protobuf, bản build, tệp khóa) | 600 |
-
-Tổng cộng 1.800 mẫu. Nhãn REVIEW không có trong dữ liệu huấn luyện: đây là nhãn đầu ra khi luật và mô hình
-mâu thuẫn hoặc mô hình không đủ tin cậy (dưới 0,6).
+2.000 tệp thật từ kho mã và thư viện công khai: 700 PROJECT (15 kho), 700 VENDORED (56 thư viện npm, pip),
+600 GENERATED (21 nguồn). Danh sách tệp ở `thuc_nghiem/dataset.csv`.
+`app/features.csv` chỉ chứa đặc trưng, nhãn và mã nguồn gốc, không chứa mã nguồn của các tệp.
 
 ## Đặc trưng (9 giá trị cho mỗi tệp)
 
-1. Số dòng
-2. Độ dài dòng trung bình
-3. Độ dài dòng lớn nhất
-4. Tỷ lệ ký tự không phải chữ hoặc số
-5. Tỷ lệ dòng chú thích
-6. Đầu tệp có dấu hiệu sinh tự động (0/1)
-7. Đầu tệp có thông báo giấy phép (0/1)
-8. Đường dẫn nằm trong thư mục thư viện ngoài như `node_modules`, `vendor` (0/1)
-9. Đường dẫn khớp mẫu tệp sinh tự động như `dist/`, `*.min.js`, `*_pb2.py` (0/1)
+Số dòng; độ dài dòng trung bình; độ dài dòng lớn nhất; tỷ lệ ký tự đặc biệt; tỷ lệ chú thích;
+dấu hiệu sinh tự động ở đầu tệp; thông báo giấy phép; đường dẫn thư viện ngoài; đường dẫn tệp sinh tự động.
 
-Đặc trưng 6 và 7 chỉ xét các dòng chú thích trong 15 dòng đầu, để không khớp nhầm chuỗi nằm trong code.
+Khi huấn luyện, đường dẫn được thay bằng đường dẫn trung tính nên hai đặc trưng đường dẫn bằng 0.
+Phần đường dẫn do luật trong `classifier.py` xử lý.
+
+## Kết quả
+
+Macro-F1 = 0,734 (PROJECT 0,623; VENDORED 0,623; GENERATED 0,956), kiểm định chéo 5 phần tách theo nguồn.
 
 ## Hạn chế
 
-- Giá trị của từng nhãn được chọn theo hiểu biết về hình dạng của từng loại tệp, chưa đo từ kho mã thật.
-- Vì vậy độ chính xác in ra bởi `train.py` là độ chính xác trên dữ liệu mô phỏng, **không** dùng làm kết quả thực nghiệm của đề tài.
-- Hướng phát triển: gán nhãn tay một tập kho mã thật, thay phần sinh dữ liệu mô phỏng bằng đọc tập đó.
+- Nhãn gán theo nguồn gốc tệp, chưa kiểm tra thủ công.
+- PROJECT là mã của dự án công khai, không phải bài làm của sinh viên.
+- Phiên bản commit của các nguồn chưa được cố định.

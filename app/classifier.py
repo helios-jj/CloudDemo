@@ -21,15 +21,12 @@ def features(path, text):
             int(bool(GEN_HEAD_RE.search(head))), int(bool(LICENSE_RE.search(head))),
             int(bool(VENDOR_RE.search(path))), int(bool(GEN_PATH_RE.search(path)))]
 
-def train(seed=7, per_class=600):
-    rng = np.random.default_rng(seed); X, y = [], []
-    for _ in range(per_class):  # PROJECT: ngắn gọn, dòng vừa phải, ít ký tự đặc biệt
-        X.append([int(np.exp(rng.uniform(np.log(10), np.log(4000)))), rng.uniform(18, 75), rng.integers(60, 260), rng.uniform(.14, .30), rng.uniform(0, .3), 0, rng.random() < .05, 0, 0]); y.append(0)
-        # VENDORED: mã thư viện, nhiều dòng, có giấy phép / dòng rất dài (đã nén)
-        X.append([rng.integers(300, 6000), rng.uniform(25, 90), rng.integers(100, 9000), rng.uniform(.20, .45), rng.uniform(.1, .5), 0, rng.random() < .7, rng.random() < .5, 0]); y.append(1)
-        # GENERATED: đầu tệp có cờ sinh tự động, dòng đều, ký tự đặc biệt cao
-        X.append([rng.integers(50, 5000), rng.uniform(40, 140), rng.integers(100, 600), rng.uniform(.25, .45), rng.uniform(0, .1), rng.random() < .9, 0, 0, rng.random() < .5]); y.append(2)
-    clf = RandomForestClassifier(n_estimators=120, random_state=seed).fit(np.array(X, float), y)
+DATA_PATH = os.path.join(os.path.dirname(__file__), "features.csv")
+
+def train(seed=7):
+    """Huấn luyện trên đặc trưng của 2.000 tệp thật (xem DATA.md)."""
+    data = np.loadtxt(DATA_PATH, delimiter=",", skiprows=1)
+    clf = RandomForestClassifier(n_estimators=120, random_state=seed).fit(data[:, :9], data[:, 9].astype(int))
     joblib.dump(clf, MODEL_PATH); return clf
 
 _clf = None

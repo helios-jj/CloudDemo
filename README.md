@@ -3,8 +3,7 @@
 Dịch vụ web phân loại tệp trong kho mã thành PROJECT / VENDORED / GENERATED / REVIEW
 (luật đường dẫn + dấu hiệu đầu tệp + Random Forest).
 
-**Lưu ý:** mô hình trong bản demo được huấn luyện trên dữ liệu mô phỏng để chạy được ngay (xem [DATA.md](DATA.md)).
-Kết quả thực nghiệm của đề tài cần dùng bộ dữ liệu gán nhãn thật.
+Mô hình được huấn luyện trên đặc trưng của 2.000 tệp thật, macro-F1 = 0,734 (xem [DATA.md](DATA.md)).
 
 - Bản demo đang chạy: https://clouddemo-i46b.onrender.com
 - Quy trình: GitHub → GitHub Actions (pytest, build Docker, kiểm tra `/health`) → Render
@@ -53,7 +52,7 @@ Gói Free tự ngủ khi lâu không có truy cập, lần mở đầu có thể
 
     app/                 ứng dụng web (main.py) và bộ phân loại (classifier.py)
     tests/               kiểm thử tự động (pytest)
-    train.py             huấn luyện và đánh giá mô hình trên dữ liệu mô phỏng
+    train.py             đánh giá và huấn luyện mô hình trên 2.000 tệp thật
     DATA.md              mô tả dữ liệu huấn luyện
     AI_USE.md            khai báo sử dụng công cụ AI
     Dockerfile           đóng gói ứng dụng

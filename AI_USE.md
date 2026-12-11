@@ -12,7 +12,8 @@ Claude (Anthropic), dùng qua giao diện chat.
 | `Dockerfile`, `.github/workflows/ci.yml` | Soạn cấu hình đóng gói và quy trình kiểm thử tự động |
 | `tests/` | Soạn các bài kiểm thử |
 | `train.py`, `DATA.md`, `README.md`, `AI_USE.md` | Soạn bản nháp tài liệu và script huấn luyện |
-| Báo cáo và slide | Hỗ trợ trình bày và định dạng |
+| `thuc_nghiem/`, `app/features.csv` | Thu thập tệp công khai, gán nhãn theo nguồn, viết script và chạy thực nghiệm |
+| Báo cáo và slide | Sửa nội dung, trình bày và định dạng |
 
 Các commit do công cụ hỗ trợ giữ nguyên dòng `Co-Authored-By` theo hướng dẫn của giảng viên.
 
@@ -24,4 +25,4 @@ Các commit do công cụ hỗ trợ giữ nguyên dòng `Co-Authored-By` theo h
 
 ## Giới hạn đã biết
 
-Mô hình trong bản demo huấn luyện trên dữ liệu mô phỏng (xem `DATA.md`), nên kết quả thực nghiệm của đề tài cần bộ dữ liệu gán nhãn thật.
+Nhãn của dữ liệu thật gán tự động theo nguồn, chưa kiểm tra thủ công; macro-F1 = 0,734, chưa đạt chỉ tiêu 0,95 (xem `DATA.md`).
